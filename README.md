@@ -741,11 +741,13 @@ src="https://iconforge.praneshmadhan646.workers.dev/icons?i=render,railway,verce
 
 
 
+
 <!--STARTS_HERE_QUOTE_CARD-->
 <p align="center">
-    <img src="https://readme-daily-quotes.vercel.app/api?author=Ayn%20Rand&quote=Everyone%20has%20the%20right%20to%20make%20his%20own%20decisions%2C%20but%20none%20has%20the%20right%20to%20force%20his%20decision%20on%20others.&theme=dark&bg_color=220a28&author_color=ffeb95&accent_color=c56a90">
+    <img src="https://readme-daily-quotes.vercel.app/api?author=Deepak%20Chopra&quote=If%20you%20focus%20on%20success%2C%20you'll%20have%20stress.%20But%20if%20you%20pursue%20excellence%2C%20success%20will%20be%20guaranteed.&theme=dark&bg_color=220a28&author_color=ffeb95&accent_color=c56a90">
 </p>
 <!--ENDS_HERE_QUOTE_CARD-->
+
 
 
 
