@@ -8,13 +8,13 @@ import {RoomEnvironment} from 'x/environments/RoomEnvironment.js'
 const q = new URLSearchParams(location.search), NAME = q.get('s'), ONLY = q.get('n')
 const TAU = Math.PI*2, SAMPLES = +(q.get('q')||10)
 for (const [n,f] of [['disp','disp'],['semi','semi'],['med','med']]) document.fonts.add(await new FontFace(n,`url(/fonts/${f}.ttf)`).load())
-const cfg = {hero:{w:1320,h:510,f:48},phone:{w:880,h:1120,f:48},skills:{w:1320,h:560,f:40},prs:{w:1320,h:480,f:40}}[NAME]
+const cfg = {hero:{w:1320,h:510,f:48},phone:{w:880,h:1120,f:48},skills:{w:1320,h:560,f:48},prs:{w:1320,h:480,f:40}}[NAME]
 const {w:W,h:H} = cfg
 const R = new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setSize(W,H); R.setPixelRatio(1)
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .74
 const scene = new T.Scene(); scene.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.03).texture; scene.environmentIntensity = .42
 const sun = new T.DirectionalLight('#fff3e2',3.1); sun.castShadow = true; sun.shadow.mapSize.set(4096,4096); sun.shadow.bias = -.0004; sun.shadow.normalBias=.02
-Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:1,far:50}); scene.add(sun)
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:9,bottom:-9,near:1,far:50}); scene.add(sun)
 const rim = new T.DirectionalLight('#6fa8ff',1.6); rim.position.set(-8,5,-9); scene.add(rim)
 const floor = new T.Mesh(new T.PlaneGeometry(80,80), new T.ShadowMaterial({opacity:.5,color:'#020b22'})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor)
 const M = (color,rough=.5,metal=0,x={}) => new T.MeshPhysicalMaterial({color,roughness:rough,metalness:metal,...x})
@@ -63,35 +63,44 @@ if(NAME==='phone'){ circuit(); cam.position.set(0,11.5,17); cam.fov=52; target.s
   draw2d=g=>{ name(g,56,190,768); g.fillStyle='#fff'; g.font='66px semi'; g.fillText('AI/ML engineer',58,430); g.fillStyle='#b9cdf2'; g.font='45px med'; g.fillText('I build search systems and agents',58,496); g.fillText('that check their work',58,552) } }
 function name(g,x,y,w){ for(const [s,c,i] of [['SELVAGANESH','#ffffff',0],['VELAYUTHAM','#ff9d5c',1]]){ g.font='100px disp'; const k=w/g.measureText(s).width; g.font=`${100*k}px disp`; g.fillStyle=c; g.fillText(s,x,y+i*w*.21) } }
 
-if(NAME==='skills'){
-  const rows=[['AI',['RAG','LangChain','Reranking','FAISS','ChromaDB','vLLM','Azure OpenAI'],mat.copper,'#ffffff'],['ML',['PyTorch','TensorFlow','Keras','CNN','LSTM','NumPy','Pandas'],mat.white,'#0d2f6e'],
-    ['Code',['Python','Java','C','JavaScript','SQL','FastAPI','Flask','Node.js'],mat.sky,'#ffffff'],['Ship',['React','MongoDB','PostgreSQL','Docker','GitHub Actions','Vercel','n8n'],mat.white,'#0d2f6e']]
-  const g=new T.Group(); scene.add(g); const FULL=15.2, GAP=.1, D=1.3; box(FULL+.7,.55,rows.length*D+.75,M('#0b2f78',.35,.55,{clearcoat:.5}),0,.28,0,g,.22); box(FULL+.2,.1,rows.length*D+.2,M('#061c4c',.8),0,.53,0,g,.04)
-  const measure=document.createElement('canvas').getContext('2d'); measure.font='100px semi'
-  const cap=(txt,x,z,w,m,color,i)=>{ const k=new T.Group(), geo=new RB(w,.62,D-GAP,6,.13), p=geo.attributes.position
-    for(let j=0;j<p.count;j++) if(p.getY(j)>0){ p.setX(j,p.getX(j)-Math.sign(p.getX(j))*.09*(p.getY(j)/.31)); p.setZ(j,p.getZ(j)*(1-.13*(p.getY(j)/.31))) } geo.computeVertexNormals()
-    mesh(geo,m,0,0,0,k); top(txt,.5,color,0,.315,0,k,'semi',w-.42); k.position.set(x,.98,z); g.add(k)
-    ticks.push(t=>{ const u=((t-i)%1+1)%1; k.position.y=.98-(u<.16?.24*Math.sin(u/.16*Math.PI):0) }) }
-  rows.forEach(([cat,keys,m,color],r)=>{ const z=(r-(rows.length-1)/2)*D, lead=1.75, raw=keys.map(s=>Math.max(1.0,measure.measureText(s).width/100*.5+.62)), k=(FULL-lead-GAP*keys.length)/raw.reduce((a,b)=>a+b); let x=-FULL/2
-    cap(cat,x+lead/2,z,lead,mat.navy,'#ffb27a',2); x+=lead+GAP
-    keys.forEach((s,i)=>{ const w=raw[i]*k; cap(s,x+w/2,z,w-.0,m,color,((x+FULL/2)/FULL*.75+r*.07)%1); x+=w+GAP }) })
-  g.rotation.y=-.1; cam.position.set(0,15.5,13.5); cam.fov=21.5; target.set(0,.2,.1) }
+if(NAME==='skills'){                                   // a row holding two names is split into two half-width modules
+  const racks=[['AI and retrieval','#ff9d5c',[['RAG','vLLM'],['LangChain'],['Hybrid search'],['Reranking'],['FAISS','ChromaDB'],['Sentence Transformers'],['Azure OpenAI']]],
+    ['Machine learning','#6dffc0',[['PyTorch'],['TensorFlow'],['Keras'],['CNNs'],['LSTMs'],['NumPy'],['Pandas']]],
+    ['Languages and backend','#7db8ff',[['Python'],['Java','C'],['JavaScript','SQL'],['FastAPI','Flask'],['Node.js','SQLite'],['PostgreSQL','MongoDB'],['Supabase','Firebase']]],
+    ['Web and delivery','#ffd166',[['React'],['HTML','CSS'],['Docker'],['GitHub Actions'],['Vercel'],['Modal'],['n8n']]]]
+  const frame=M('#5a6b8a',.34,.6), front=M('#12387f',.36,.45,{clearcoat:.4}), vent=M('#050c1d',.9), U=.74, W0=4.2, H0=U*7
+  const front2=new T.DirectionalLight('#dbe8ff',1.5); front2.position.set(-5,7,20); scene.add(front2)
+  const lit=(s,size,color,max,power=.75)=>{ const l=label(s,size,color); if(l.w>max){ l.scale.setScalar(max/l.w); l.w=max } Object.assign(l.material,{emissive:new T.Color(color),emissiveMap:l.material.map,emissiveIntensity:power}); return l }
+  let seed=11, count=0; const rnd=()=>(seed=seed*16807%2147483647)/2147483647, total=racks.flatMap(r=>r[2].flat()).length
+  racks.forEach(([title,hue,rows],r)=>{ const accent=new T.Color(hue).multiplyScalar(.8), g=new T.Group(); g.position.x=(r-1.5)*4.95; scene.add(g)
+    for(const s of [-1,1]) for(const z of [-1.5,.12]) box(.2,H0+1.15,.24,frame,s*(W0/2+.12),(H0+1.15)/2,z,g,.04)
+    box(W0+.44,.16,1.95,frame,0,.1,-.7,g,.04); box(W0+.44,.16,1.95,frame,0,H0+1.12,-.7,g,.04); box(W0,H0+.9,.08,vent,0,H0/2+.55,-1.5,g,.02)
+    const bar=new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.3}); box(W0+.1,.06,.06,bar,0,H0+.24,.22,g,.02)
+    const h=lit(title,.5,'#ffffff',W0-.2); h.position.set(0,H0+.65,.16); g.add(h); box(W0+.05,.66,.12,frame,0,H0+.65,.08,g,.04)
+    rows.forEach((names,k)=>{ const y=H0+.2-U*(k+.5), w=W0/names.length
+      names.forEach((s,n)=>{ const m=new T.Group(), x=-W0/2+w*(n+.5); m.position.set(x,y,0); g.add(m)
+        box(w-.07,U-.07,1.4,front,0,0,-.6,m,.05); box(.09,U-.24,.05,bar,-w/2+.13,0,.11,m,.02)
+        const l=lit(s,.47,'#ffffff',w-(names.length>1?.72:1.5)); l.position.set(-w/2+.27+l.w/2,0,.115); m.add(l)
+        if(names.length<2) for(let v=0;v<7;v++) box(.045,U-.34,.03,vent,w/2-.95+v*.085,0,.1,m,.01)
+        const led=new T.MeshStandardMaterial({color:accent,emissive:accent}), f=1+Math.floor(rnd()*3), o=rnd(); mesh(new T.SphereGeometry(.055,16,12),led,w/2-.17,.13,.11,m,false); mesh(new T.CylinderGeometry(.045,.045,.03,16),mat.steel,w/2-.17,-.14,.11,m).rotation.x=Math.PI/2
+        const at=count++/total*.9; ticks.push(t=>{ led.emissiveIntensity=.1+1.3*Math.max(0,Math.sin((t*f+o)*TAU)); const u=((t-at)%1+1)%1; m.position.z=u<.14?.42*Math.sin(u/.14*Math.PI):0 }) }) }) })
+  cam.position.set(-5,8.2,31); cam.fov=15.7; target.set(-.35,3.05,0) }
 
 if(NAME==='prs'){
   const glass=M('#8fc0ff',.08,0,{transparent:true,opacity:.3,clearcoat:1,side:T.DoubleSide,depthWrite:false})
-  const unit=(cx,repo,num,what)=>{ const g=new T.Group(); g.position.x=cx; scene.add(g)
-    box(8.1,.3,4.5,mat.pcb,0,.15,.1,g,.14); const y=.95, z=.0
-    const main=curve([V(-3.8,y,z),V(0,y,z),V(3.8,y,z)]), br=curve([V(-2.7,y,z+.1),V(-2.1,y,z+.35),V(-1.5,y,z+1.25),V(-.6,y,z+1.5),V(.5,y,z+1.25),V(1.1,y,z+.35),V(1.7,y,z+.1)])
+  const unit=(cx,repo,num)=>{ const g=new T.Group(); g.position.x=cx; scene.add(g)
+    box(6.1,.3,4.5,mat.pcb,0,.15,.1,g,.14); const y=.95, z=.0
+    const main=curve([V(-2.8,y,z),V(0,y,z),V(2.8,y,z)]), br=curve([V(-1.9,y,z+.1),V(-1.5,y,z+.35),V(-1,y,z+1.2),V(-.2,y,z+1.5),V(.6,y,z+1.2),V(1.1,y,z+.35),V(1.5,y,z+.1)])
     const a=tube(main,.27,glass,g), b=tube(br,.2,M('#ff9a55',.08,0,{transparent:true,opacity:.42,clearcoat:1,side:T.DoubleSide,depthWrite:false}),g); a.castShadow=b.castShadow=false
     tube(main,.05,mat.steel,g); tube(br,.045,mat.copper,g)
-    for(const [x,m] of [[-3.8,mat.steel],[-2.55,mat.gold],[1.6,mat.gold],[3.8,mat.steel]]){ const t=mesh(new T.TorusGeometry(.33,.085,20,48),m,x,y,z,g); t.rotation.y=Math.PI/2; mesh(new T.CylinderGeometry(.07,.09,y-.3,16),mat.steel,x,(y-.3)/2+.2,z,g) }
+    for(const [x,m] of [[-2.8,mat.steel],[-1.8,mat.gold],[1.4,mat.gold],[2.8,mat.steel]]){ const t=mesh(new T.TorusGeometry(.33,.085,20,48),m,x,y,z,g); t.rotation.y=Math.PI/2; mesh(new T.CylinderGeometry(.07,.09,y-.3,16),mat.steel,x,(y-.3)/2+.2,z,g) }
     flow(main,'#7db8ff',.13,3,0,g); flow(br,'#ff9a4a',.13,2,.1,g)
-    box(7.5,1.75,.22,mat.white,0,2.35,-1.45,g,.1); for(const x of [-3.1,3.1]) mesh(new T.CylinderGeometry(.08,.08,1.4,16),mat.steel,x,.9,-1.45,g)
-    const put=(s,size,c,x,yy,f)=>{ const l=label(s,size,c,f); l.position.set(x+l.w/2,yy,-1.33); g.add(l); return l }
-    put(repo,.92,'#0d2f6e',-3.5,2.62,'disp'); put(what,.5,'#24406f',-3.47,1.86,'med'); const n=label(num,.52,'#ffffff'); box(n.w+.4,.62,.12,mat.green,3.45-n.w/2-.2,2.72,-1.3,g,.06); n.position.set(3.45-n.w/2-.2,2.72,-1.23); g.add(n)
-    top('main',.42,'#cfe2ff',-3.35,.31,.72,g); top('my fix',.42,'#ffc79c',-.5,.31,2.05,g) }
-  unit(-4.35,'LightRAG','#4861 merged','WebUI assets cache on Windows'); unit(4.35,'TruLens','#2792 merged','Trace context on HTTP requests')
-  cam.position.set(0,8.6,19.5); cam.fov=19.5; target.set(0,1.3,.1) }
+    box(5.2,2.15,.22,mat.white,0,2.55,-1.45,g,.1); for(const x of [-2,2]) mesh(new T.CylinderGeometry(.08,.08,1.4,16),mat.steel,x,.9,-1.45,g)
+    const l=label(repo,1.05,'#0d2f6e','disp'); l.position.set(0,3.02,-1.33); g.add(l)
+    const n=label(num,.62,'#ffffff'); box(n.w+.45,.74,.12,mat.green,0,2.04,-1.3,g,.06); n.position.set(0,2.04,-1.23); g.add(n)
+    top('main',.5,'#cfe2ff',-2.35,.31,.78,g); top('my fix',.5,'#ffc79c',-.2,.31,2.02,g) }
+  unit(-6.45,'LightRAG','#4861 merged'); unit(0,'TruLens','#2792 merged'); unit(6.45,'LiteLLM','#56152 merged')
+  cam.position.set(0,8.6,19.5); cam.fov=20.5; target.set(0,1.45,.1) }
 
 cam.updateProjectionMatrix(); cam.lookAt(target)
 const c=document.createElement('canvas'), out=document.createElement('canvas'); c.width=out.width=W; c.height=out.height=H; document.body.append(out)

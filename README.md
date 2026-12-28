@@ -26,11 +26,12 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/prs-still.webp">
-  <img src="assets/prs.webp" width="100%" alt="3D model of my two merged pull requests, each a branch pipe joining main: LightRAG #4861 and TruLens #2792">
+  <img src="assets/prs.webp" width="100%" alt="3D model of my three merged fixes, each a branch pipe joining main: LightRAG #4861, TruLens #2792 and LiteLLM #56152">
 </picture>
 
 - **LightRAG** [#4861](https://github.com/HKUDS/LightRAG/pull/4861): WebUI assets are served as immutable on Windows
 - **TruLens** [#2792](https://github.com/truera/trulens/pull/2792): outbound HTTP requests carry W3C trace context
+- **LiteLLM** [#56152](https://github.com/BerriAI/litellm/pull/56152): redacted logs keep decisions and extraction response types
 
 ## Projects
 
@@ -51,7 +52,7 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/skills-still.webp">
-  <img src="assets/skills.webp" width="100%" alt="3D keyboard with one key per skill, in four rows: AI, ML, Code and Ship. The full list follows.">
+  <img src="assets/skills.webp" width="100%" alt="3D server racks holding one module per skill, in four groups. The same skills are listed below.">
 </picture>
 
 - **LLMs and retrieval:** RAG, LangChain, hybrid search, reranking, FAISS, ChromaDB, Sentence Transformers, vLLM, Azure OpenAI
