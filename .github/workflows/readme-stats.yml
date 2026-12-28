@@ -19,7 +19,7 @@ jobs:
         uses: Pranesh-2005/github-readme-stats-fast-action@v1
         with:
           card: stats
-          options: username=${{ github.repository_owner }}&show_icons=true&theme=midnight-purple
+          options: username=${{ github.repository_owner }}&show_icons=true&bg_color=0a2a66&title_color=ff9d5c&text_color=dce9ff&border_color=2f66c4&icon_color=ff9d5c&ring_color=ff9d5c
           path: profile/stats.svg
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -27,7 +27,7 @@ jobs:
         uses: Pranesh-2005/github-readme-stats-fast-action@v1
         with:
           card: streak
-          options: username=${{ github.repository_owner }}&show_icons=true&theme=blue_navy
+          options: username=${{ github.repository_owner }}&show_icons=true&bg_color=0a2a66&title_color=ff9d5c&text_color=dce9ff&border_color=2f66c4&icon_color=ff9d5c&ring_color=ff9d5c
           path: profile/streak.svg
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -35,7 +35,7 @@ jobs:
         uses: Pranesh-2005/github-readme-stats-fast-action@v1
         with:
           card: top-langs
-          options: username=${{ github.repository_owner }}&layout=compact&theme=midnight-purple
+          options: username=${{ github.repository_owner }}&layout=compact&bg_color=0a2a66&title_color=ff9d5c&text_color=dce9ff&border_color=2f66c4&icon_color=ff9d5c&ring_color=ff9d5c
           path: profile/top-langs.svg
           token: ${{ secrets.GITHUB_TOKEN }}
 

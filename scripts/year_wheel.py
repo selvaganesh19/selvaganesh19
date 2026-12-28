@@ -13,11 +13,8 @@ GLYPHS = json.loads((ROOT / 'scripts/glyphs.json').read_text(encoding='utf-8'))
 W, H, CX, CY = 640, 500, 320, 256
 TILT, CAMERA = radians(42), 1500
 INNER, RING, BAR = 146, 18, 78
-# ramp: none, then four steps from quiet to busy
-THEMES = {
-    'light': dict(ink='#1f2328', muted='#59636e', best='#1a7f5a', ramp=['#ebe4da', '#ecc3a0', '#d98f5c', '#b8602a', '#8a3d10']),
-    'dark': dict(ink='#f0ebe3', muted='#a8a29a', best='#5fc9a0', ramp=['#21262d', '#6b3a1e', '#a4582b', '#dc7d43', '#ffb48a']),
-}
+PANEL, INK, MUTED, BEST = '#0a2a66', '#ffffff', '#b9cdf2', '#5fe0ac'
+RAMP = ['#123a82', '#2f66c4', '#6ea3f5', '#ffa262', '#ffd9b8']  # none, then quiet to busy
 
 
 def fetch(user, token):
@@ -69,8 +66,7 @@ def level(count, peak):
     return 0 if count <= 0 else min(4, 1 + int(sqrt(count / peak) * 4))
 
 
-def render(total, weeks, theme):
-    t = THEMES[theme]
+def render(total, weeks):
     peak = max((d[2] for w in weeks for d in w), default=0)
     best_drawn = False
     step = 2 * pi / (len(weeks) + 1)  # one empty slot at the top separates today from a year ago
@@ -84,16 +80,16 @@ def render(total, weeks, theme):
             near = max(d[2] for w in weeks[max(0, i - 1):i + 3] for d in w)
             lift = height(near, peak) if sin(mid) < 0 else 0
             x, y = project((INNER + 7 * RING + 20) * cos(mid), (INNER + 7 * RING + 20) * sin(mid), lift)
-            labels += text(first.strftime('%b'), x, y + 5, 16, t['muted'])
+            labels += text(first.strftime('%b'), x, y + 5, 16, MUTED)
             last_label = i
         for _, weekday, count in week:
             r0 = INNER + weekday * RING
             r1 = r0 + RING * .84
             lv = level(count, peak)
             z = height(count, peak)
-            color = t['ramp'][lv]
+            color = RAMP[lv]
             if count == peak and lv and not best_drawn:
-                color, best_drawn = t['best'], True
+                color, best_drawn = BEST, True
             corners = [(r * cos(v), r * sin(v)) for r, v in ((r0, a), (r1, a), (r1, b), (r0, b))]
             # y component of each side's outward normal; positive means it faces the viewer
             normals = [-cos(a), sin(mid), cos(b), -sin(mid)]
@@ -105,14 +101,13 @@ def render(total, weeks, theme):
             shape += polygon([project(*c, z) for c in corners], color)
             bars.append(((r0 + r1) / 2 * sin(mid), shape))
     bars.sort(key=lambda bar: bar[0])  # far to near
-    middle = text(f'{total:,}', CX, CY + 6, 58, t['ink']) + text('contributions in the last year', CX, CY + 30, 17, t['muted'])
+    middle = text(f'{total:,}', CX, CY + 6, 58, INK) + text('contributions in the last year', CX, CY + 30, 17, MUTED)
     if peak:
-        middle += text(f'best day {peak}', CX, CY + 52, 17, t['best'])
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+        middle += text(f'best day {peak}', CX, CY + 52, 17, BEST)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><rect width="{W}" height="{H}" rx="12" fill="{PANEL}"/>'
             + labels + ''.join(shape for _, shape in bars) + middle + '</svg>\n')
 
 
 if __name__ == '__main__':
     total, weeks = fetch(sys.argv[1], os.environ['GITHUB_TOKEN'])
-    for theme in THEMES:
-        (ROOT / f'profile/year-{theme}.svg').write_text(render(total, weeks, theme), encoding='utf-8', newline='\n')
+    (ROOT / 'profile/year.svg').write_text(render(total, weeks), encoding='utf-8', newline='\n')

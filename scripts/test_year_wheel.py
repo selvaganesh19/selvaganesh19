@@ -19,17 +19,16 @@ def year(count, end=date(2026, 12, 28)):
 
 class YearWheel(unittest.TestCase):
     def draw(self, weeks, total=0):
-        for theme in yw.THEMES:
-            svg = yw.render(total, weeks, theme)
-            xml.dom.minidom.parseString(svg)
-            self.assertNotIn('nan', svg)
+        svg = yw.render(total, weeks)
+        xml.dom.minidom.parseString(svg)
+        self.assertNotIn('nan', svg)
         return svg
 
     def test_levels(self):
         self.assertEqual([yw.level(c, 100) for c in (0, 1, 100)], [0, 1, 4])
 
     def test_empty_year_and_new_account(self):
-        self.assertNotIn(yw.THEMES['dark']['best'], self.draw(year(lambda d: 0)))
+        self.assertNotIn(yw.BEST, self.draw(year(lambda d: 0)))
         self.draw([])
 
     def test_every_month_length_and_54_weeks(self):
@@ -39,7 +38,7 @@ class YearWheel(unittest.TestCase):
     def test_only_one_best_day(self):
         svg = self.draw(year(lambda d: 5))
         # one bar top plus the characters of the "best day 5" caption, spaces excluded
-        self.assertEqual(svg.count(f'fill="{yw.THEMES["dark"]["best"]}"'), 1 + len('bestday5'))
+        self.assertEqual(svg.count(f'fill="{yw.BEST}"'), 1 + len('bestday5'))
 
     def test_stays_inside_the_canvas(self):
         for angle in range(0, 360, 5):

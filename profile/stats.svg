@@ -9,11 +9,11 @@
         aria-labelledby="descId"
       >
         <title id="titleId">Selvaganesh velayutham's GitHub Stats, Rank: A-</title>
-        <desc id="descId">Total Stars Earned: 163, Total Commits in 2026 : 908, Total PRs: 115, Total Issues: 1, Contributed to (last year): 8</desc>
+        <desc id="descId">Total Stars Earned: 163, Total Commits in 2026 : 909, Total PRs: 115, Total Issues: 1, Contributed to (last year): 8</desc>
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
-            fill: #9745f5;
+            fill: #ff9d5c;
             animation: fadeInAnimation 0.8s ease-in-out forwards;
           }
           @supports(-moz-appearance: auto) {
@@ -22,7 +22,7 @@
           }
           
     .stat {
-      font: 600 14px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif; fill: #ffffff;
+      font: 600 14px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif; fill: #dce9ff;
     }
     @supports(-moz-appearance: auto) {
       /* Selector detects Firefox */
@@ -33,7 +33,7 @@
       animation: fadeInAnimation 0.3s ease-in-out forwards;
     }
     .rank-text {
-      font: 800 24px 'Segoe UI', Ubuntu, Sans-Serif; fill: #ffffff;
+      font: 800 24px 'Segoe UI', Ubuntu, Sans-Serif; fill: #dce9ff;
       animation: scaleInAnimation 0.3s ease-in-out forwards;
     }
     .rank-percentile-header {
@@ -46,18 +46,18 @@
     .not_bold { font-weight: 400 }
     .bold { font-weight: 700 }
     .icon {
-      fill: #9f4bff;
+      fill: #ff9d5c;
       display: block;
     }
 
     .rank-circle-rim {
-      stroke: #9745f5;
+      stroke: #ff9d5c;
       fill: none;
       stroke-width: 6;
       opacity: 0.2;
     }
     .rank-circle {
-      stroke: #9745f5;
+      stroke: #ff9d5c;
       stroke-dasharray: 250;
       fill: none;
       stroke-width: 6;
@@ -73,7 +73,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 73.89292668035412;
+        stroke-dashoffset: 73.88357195166152;
       }
     }
   
@@ -109,9 +109,9 @@
           y="0.5"
           rx="4.5"
           height="99%"
-          stroke="#e4e2e2"
+          stroke="#2f66c4"
           width="466"
-          fill="#000000"
+          fill="#0a2a66"
           stroke-opacity="1"
         />
 
@@ -177,7 +177,7 @@
         x="219.01"
         y="12.5"
         data-testid="commits"
-      >908</text>
+      >909</text>
     </g>
   </g><g transform="translate(0, 50)">
     <g class="stagger" style="animation-delay: 750ms" transform="translate(25, 0)">
