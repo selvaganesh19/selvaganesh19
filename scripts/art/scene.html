@@ -1,0 +1,107 @@
+<!doctype html><meta charset=utf-8><body>
+<script>addEventListener("error",e=>fetch("/done",{method:"POST",body:"ERR "+e.message+" "+e.lineno}));addEventListener("unhandledrejection",e=>fetch("/done",{method:"POST",body:"ERR "+(e.reason&&e.reason.stack)}))</script>
+<script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js","x/":"/node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+import * as T from 'three'
+import {RoundedBoxGeometry as RB} from 'x/geometries/RoundedBoxGeometry.js'
+import {RoomEnvironment} from 'x/environments/RoomEnvironment.js'
+const q = new URLSearchParams(location.search), NAME = q.get('s'), ONLY = q.get('n')
+const TAU = Math.PI*2, SAMPLES = +(q.get('q')||10)
+for (const [n,f] of [['disp','disp'],['semi','semi'],['med','med']]) document.fonts.add(await new FontFace(n,`url(/fonts/${f}.ttf)`).load())
+const cfg = {hero:{w:1320,h:510,f:48},phone:{w:880,h:1120,f:48},skills:{w:1320,h:560,f:40},prs:{w:1320,h:480,f:40}}[NAME]
+const {w:W,h:H} = cfg
+const R = new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setSize(W,H); R.setPixelRatio(1)
+R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .74
+const scene = new T.Scene(); scene.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.03).texture; scene.environmentIntensity = .42
+const sun = new T.DirectionalLight('#fff3e2',3.1); sun.castShadow = true; sun.shadow.mapSize.set(4096,4096); sun.shadow.bias = -.0004; sun.shadow.normalBias=.02
+Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:1,far:50}); scene.add(sun)
+const rim = new T.DirectionalLight('#6fa8ff',1.6); rim.position.set(-8,5,-9); scene.add(rim)
+const floor = new T.Mesh(new T.PlaneGeometry(80,80), new T.ShadowMaterial({opacity:.5,color:'#020b22'})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor)
+const M = (color,rough=.5,metal=0,x={}) => new T.MeshPhysicalMaterial({color,roughness:rough,metalness:metal,...x})
+const mat = {pcb:M('#0d47a8',.42,.05,{clearcoat:.6,clearcoatRoughness:.25}), gold:M('#f0b45c',.28,1), chip:M('#15181f',.48,.1,{clearcoat:.2}),
+  steel:M('#c9d3e0',.3,1), white:M('#f2f5fa',.45,0,{clearcoat:.3}), copper:M('#d95a16',.45,.1,{clearcoat:.25}), green:M('#0f8a5a',.4,0,{clearcoat:.6}), navy:M('#143a7d',.45,0,{clearcoat:.4}), sky:M('#2f78e6',.42,0,{clearcoat:.4}), tan:M('#c79a62',.6)}
+const mesh = (g,m,x,y,z,p=scene,shadow=true) => { const o=new T.Mesh(g,m); o.position.set(x,y,z); o.castShadow=shadow; o.receiveShadow=true; p.add(o); return o }
+const box = (w,h,d,m,x,y,z,p,r=.06) => mesh(new RB(w,h,d,4,Math.min(r,h/2.01,w/2.01,d/2.01)),m,x,y,z,p)
+function label(txt,size,color,font='semi') {   // printed text, sharp at grazing angles
+  const c=document.createElement('canvas'), g=c.getContext('2d'), px=160; g.font=`${px}px ${font}`
+  const w=g.measureText(txt).width; c.width=w+20; c.height=px*1.7; g.font=`${px}px ${font}`; g.fillStyle=color; const cap=g.measureText('H').actualBoundingBoxAscent; g.fillText(txt,10,c.height/2+cap/2)
+  const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; t.anisotropy=16
+  const m=new T.Mesh(new T.PlaneGeometry(c.width/px*size,c.height/px*size), new T.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2})); m.w=c.width/px*size; return m }
+const top = (txt,size,color,x,y,z,p=scene,font,max) => { const l=label(txt,size,color,font); if(max&&l.w>max) l.scale.setScalar(max/l.w); l.rotation.x=-Math.PI/2; l.position.set(x,y,z); l.receiveShadow=true; p.add(l); return l }
+const glowTex = (()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)})()
+const glow = (color,r,p=scene) => { const o=new T.Group(); o.add(new T.Mesh(new T.SphereGeometry(r,24,16), new T.MeshStandardMaterial({color:'#fff',emissive:color,emissiveIntensity:2.6})))
+  const s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color,transparent:true,blending:T.AdditiveBlending,depthWrite:false})); s.scale.setScalar(r*7); o.add(s); p.add(o); return o }
+const V = (...a)=>new T.Vector3(...a), curve = pts=>new T.CatmullRomCurve3(pts,false,'centripetal')
+const tube = (c,r,m,p=scene) => mesh(new T.TubeGeometry(c,160,r,20),m,0,0,0,p)
+const ticks = []                                        // f(phase 0..1), all loop seamlessly
+const flow = (c,color,r,n=1,off=0,p=scene) => { for(let i=0;i<n;i++){ const g=glow(color,r,p); ticks.push(t=>{ const u=(t+off+i/n)%1; g.position.copy(c.getPointAt(u)); g.scale.setScalar(Math.min(1,Math.sin(u*Math.PI)*5)+.001) }) } }
+const cam = new T.PerspectiveCamera(26,W/H,.1,200); let draw2d=()=>{}, target=V(0,0,0)
+
+function circuit(){
+  const g=new T.Group(); scene.add(g)
+  const deck=(z,y,d)=>{ box(11.2,.16,d,mat.pcb,0,y,z,g,.05); box(11.24,.05,d+.04,mat.gold,0,y,z,g,.02)
+    for(const x of [-5.3,5.3]) for(const s of [-1,1]){ const zz=z+s*(d/2-.28); mesh(new T.CylinderGeometry(.17,.17,.03,32),mat.gold,x,y+.09,zz,g); mesh(new T.CylinderGeometry(.09,.09,.06,6),mat.steel,x,y+.12,zz,g); if(y>1) mesh(new T.CylinderGeometry(.1,.1,y,20),mat.gold,x,y/2-.05,zz,g) } }
+  const Y1=2.15,Y2=.45,Z1=-1.75,Z2=1.75; deck(Z1,Y1,2.5); deck(Z2,Y2,2.3)
+  const chip=(txt,x,y,z,w,d,h,m=mat.chip,color='#eef4ff',size=.5,font)=>{ box(w,h,d,m,x,y+.1+h/2,z,g,.05)
+    const n=Math.round(w/.26); for(let i=0;i<n;i++) for(const s of [-1,1]){ const px=x-w/2+(i+.5)*w/n; box(.1,.05,.2,mat.steel,px,y+.12,z+s*(d/2+.1),g,.02); box(.1,h*.5,.05,mat.steel,px,y+.12+h*.22,z+s*(d/2+.02),g,.02) }
+    top(txt,size,color,x,y+.105+h,z,g,font,w*.88); mesh(new T.CylinderGeometry(.045,.045,.01,16),mat.steel,x-w/2+.13,y+.102+h,z-d/2+.13,g) }
+  chip('search',-4,Y1,Z1,2.1,1.05,.3); chip('rerank',-.9,Y1,Z1,2.1,1.05,.3)
+  box(3,.12,1.95,mat.navy,3.25,Y1+.14,Z1,g,.04); box(2.6,.42,1.6,mat.steel,3.25,Y1+.38,Z1,g,.1); top('LLM',1.15,'#0b1a38',3.25,Y1+.6,Z1,g,'disp')
+  chip('tools',3.6,Y2,Z2,2.1,1.05,.3); chip('tests',.55,Y2,Z2,2.1,1.05,.3); chip('pull request',-3.2,Y2,Z2,2.7,1.05,.3,mat.green,'#ffffff')
+  let seed=7; const rnd=()=>(seed=seed*16807%2147483647)/2147483647      // small parts, only where nothing else sits
+  for(const [y,z,xs] of [[Y1,Z1,[-5,-4.4,-3.4,-2.6,-1.6,-.6,.2,.9]],[Y2,Z2,[-4.6,-3.8,-2.6,-1.4,-.6,.3,1.3,2.2,3,4.3]]]) for(const x of xs) for(const s of [-1,1]){ const zz=z+s*.98, v=rnd(); box(.09,.1,.13,mat.steel,x-.13,y+.13,zz,g,.02); box(.09,.1,.13,mat.steel,x+.13,y+.13,zz,g,.02); box(.2,.1,.13,v>.5?mat.tan:mat.chip,x,y+.13,zz,g,.02) }
+  const wire=(pts,m=mat.gold,c='#ffc27a',r=.045)=>{ const k=curve(pts); tube(k,r,m,g); flow(k,c,.1,1,rnd(),g) }
+  wire([V(-2.95,Y1+.14,Z1),V(-2.45,Y1+.14,Z1),V(-1.95,Y1+.14,Z1)]); wire([V(.15,Y1+.14,Z1),V(1,Y1+.14,Z1),V(1.75,Y1+.14,Z1)])
+  wire([V(2.55,Y2+.14,Z2),V(2.1,Y2+.14,Z2),V(1.6,Y2+.14,Z2)]); wire([V(-.5,Y2+.14,Z2),V(-1.2,Y2+.14,Z2),V(-1.85,Y2+.14,Z2)],mat.gold,'#6dffc0')
+  wire([V(4.1,Y1+.2,Z1+.95),V(4.15,Y1+.25,Z1+1.5),V(4.1,Y1-.3,.35),V(3.8,Y2+.5,Z2-1),V(3.7,Y2+.2,Z2-.6)],mat.copper,'#ffd9a8',.075)
+  wire([V(.6,Y2+.2,Z2-.6),V(.65,Y2+.5,Z2-1.05),V(1.3,Y1-.4,.4),V(2.2,Y1+.25,Z1+1.5),V(2.4,Y1+.2,Z1+.95)],mat.copper,'#ffd9a8',.075)
+  ticks.push(t=>{ g.rotation.y=-.3+.09*Math.sin(t*TAU) }); return g }
+
+if(NAME==='hero'){ circuit(); cam.position.set(0,11.5,17); cam.fov=28.5; target.set(0,.95,.1); cam.setViewOffset(W,H,-W*.24,0,W,H)
+  draw2d=g=>{ name(g,60,190,560); g.fillStyle='#fff'; g.font='44px semi'; g.fillText('AI/ML engineer',62,372); g.fillStyle='#b9cdf2'; g.font='26.5px med'; g.fillText('I build search systems and agents',62,416); g.fillText('that check their work',62,450) } }
+if(NAME==='phone'){ circuit(); cam.position.set(0,11.5,17); cam.fov=52; target.set(0,.75,.1); cam.setViewOffset(W,H,0,-H*.24,W,H)
+  draw2d=g=>{ name(g,56,190,768); g.fillStyle='#fff'; g.font='66px semi'; g.fillText('AI/ML engineer',58,430); g.fillStyle='#b9cdf2'; g.font='45px med'; g.fillText('I build search systems and agents',58,496); g.fillText('that check their work',58,552) } }
+function name(g,x,y,w){ for(const [s,c,i] of [['SELVAGANESH','#ffffff',0],['VELAYUTHAM','#ff9d5c',1]]){ g.font='100px disp'; const k=w/g.measureText(s).width; g.font=`${100*k}px disp`; g.fillStyle=c; g.fillText(s,x,y+i*w*.21) } }
+
+if(NAME==='skills'){
+  const rows=[['AI',['RAG','LangChain','Reranking','FAISS','ChromaDB','vLLM','Azure OpenAI'],mat.copper,'#ffffff'],['ML',['PyTorch','TensorFlow','Keras','CNN','LSTM','NumPy','Pandas'],mat.white,'#0d2f6e'],
+    ['Code',['Python','Java','C','JavaScript','SQL','FastAPI','Flask','Node.js'],mat.sky,'#ffffff'],['Ship',['React','MongoDB','PostgreSQL','Docker','GitHub Actions','Vercel','n8n'],mat.white,'#0d2f6e']]
+  const g=new T.Group(); scene.add(g); const FULL=15.2, GAP=.1, D=1.3; box(FULL+.7,.55,rows.length*D+.75,M('#0b2f78',.35,.55,{clearcoat:.5}),0,.28,0,g,.22); box(FULL+.2,.1,rows.length*D+.2,M('#061c4c',.8),0,.53,0,g,.04)
+  const measure=document.createElement('canvas').getContext('2d'); measure.font='100px semi'
+  const cap=(txt,x,z,w,m,color,i)=>{ const k=new T.Group(), geo=new RB(w,.62,D-GAP,6,.13), p=geo.attributes.position
+    for(let j=0;j<p.count;j++) if(p.getY(j)>0){ p.setX(j,p.getX(j)-Math.sign(p.getX(j))*.09*(p.getY(j)/.31)); p.setZ(j,p.getZ(j)*(1-.13*(p.getY(j)/.31))) } geo.computeVertexNormals()
+    mesh(geo,m,0,0,0,k); top(txt,.5,color,0,.315,0,k,'semi',w-.42); k.position.set(x,.98,z); g.add(k)
+    ticks.push(t=>{ const u=((t-i)%1+1)%1; k.position.y=.98-(u<.16?.24*Math.sin(u/.16*Math.PI):0) }) }
+  rows.forEach(([cat,keys,m,color],r)=>{ const z=(r-(rows.length-1)/2)*D, lead=1.75, raw=keys.map(s=>Math.max(1.0,measure.measureText(s).width/100*.5+.62)), k=(FULL-lead-GAP*keys.length)/raw.reduce((a,b)=>a+b); let x=-FULL/2
+    cap(cat,x+lead/2,z,lead,mat.navy,'#ffb27a',2); x+=lead+GAP
+    keys.forEach((s,i)=>{ const w=raw[i]*k; cap(s,x+w/2,z,w-.0,m,color,((x+FULL/2)/FULL*.75+r*.07)%1); x+=w+GAP }) })
+  g.rotation.y=-.1; cam.position.set(0,15.5,13.5); cam.fov=21.5; target.set(0,.2,.1) }
+
+if(NAME==='prs'){
+  const glass=M('#8fc0ff',.08,0,{transparent:true,opacity:.3,clearcoat:1,side:T.DoubleSide,depthWrite:false})
+  const unit=(cx,repo,num,what)=>{ const g=new T.Group(); g.position.x=cx; scene.add(g)
+    box(8.1,.3,4.5,mat.pcb,0,.15,.1,g,.14); const y=.95, z=.0
+    const main=curve([V(-3.8,y,z),V(0,y,z),V(3.8,y,z)]), br=curve([V(-2.7,y,z+.1),V(-2.1,y,z+.35),V(-1.5,y,z+1.25),V(-.6,y,z+1.5),V(.5,y,z+1.25),V(1.1,y,z+.35),V(1.7,y,z+.1)])
+    const a=tube(main,.27,glass,g), b=tube(br,.2,M('#ff9a55',.08,0,{transparent:true,opacity:.42,clearcoat:1,side:T.DoubleSide,depthWrite:false}),g); a.castShadow=b.castShadow=false
+    tube(main,.05,mat.steel,g); tube(br,.045,mat.copper,g)
+    for(const [x,m] of [[-3.8,mat.steel],[-2.55,mat.gold],[1.6,mat.gold],[3.8,mat.steel]]){ const t=mesh(new T.TorusGeometry(.33,.085,20,48),m,x,y,z,g); t.rotation.y=Math.PI/2; mesh(new T.CylinderGeometry(.07,.09,y-.3,16),mat.steel,x,(y-.3)/2+.2,z,g) }
+    flow(main,'#7db8ff',.13,3,0,g); flow(br,'#ff9a4a',.13,2,.1,g)
+    box(7.5,1.75,.22,mat.white,0,2.35,-1.45,g,.1); for(const x of [-3.1,3.1]) mesh(new T.CylinderGeometry(.08,.08,1.4,16),mat.steel,x,.9,-1.45,g)
+    const put=(s,size,c,x,yy,f)=>{ const l=label(s,size,c,f); l.position.set(x+l.w/2,yy,-1.33); g.add(l); return l }
+    put(repo,.92,'#0d2f6e',-3.5,2.62,'disp'); put(what,.5,'#24406f',-3.47,1.86,'med'); const n=label(num,.52,'#ffffff'); box(n.w+.4,.62,.12,mat.green,3.45-n.w/2-.2,2.72,-1.3,g,.06); n.position.set(3.45-n.w/2-.2,2.72,-1.23); g.add(n)
+    top('main',.42,'#cfe2ff',-3.35,.31,.72,g); top('my fix',.42,'#ffc79c',-.5,.31,2.05,g) }
+  unit(-4.35,'LightRAG','#4861 merged','WebUI assets cache on Windows'); unit(4.35,'TruLens','#2792 merged','Trace context on HTTP requests')
+  cam.position.set(0,8.6,19.5); cam.fov=19.5; target.set(0,1.3,.1) }
+
+cam.updateProjectionMatrix(); cam.lookAt(target)
+const c=document.createElement('canvas'), out=document.createElement('canvas'); c.width=out.width=W; c.height=out.height=H; document.body.append(out)
+const g=c.getContext('2d'), o=out.getContext('2d')
+const bg=()=>{ const l=g.createLinearGradient(0,0,W*.6,H); l.addColorStop(0,'#0f3f9a'); l.addColorStop(.55,'#0a2a6b'); l.addColorStop(1,'#071d4d'); g.fillStyle=l; g.fillRect(0,0,W,H); const r=g.createRadialGradient(W*.68,H*.4,0,W*.68,H*.4,W*.45); r.addColorStop(0,'rgba(90,150,255,.35)'); r.addColorStop(1,'rgba(90,150,255,0)'); g.fillStyle=r; g.fillRect(0,0,W,H) }
+const post=(u,b)=>fetch(u,{method:'POST',body:b})
+try { for(let f=0;f<(ONLY||cfg.f);f++){ const t=f/cfg.f; ticks.forEach(k=>k(t))
+  o.save(); o.clearRect(0,0,W,H); o.beginPath(); o.roundRect(0,0,W,H,24); o.clip()
+  for(let i=0;i<SAMPLES;i++){ const a=i*2.39996, r=Math.sqrt((i+.5)/SAMPLES)*2.1; sun.position.set(6+Math.cos(a)*r,15,7+Math.sin(a)*r)   // averaged light positions give soft shadows
+    R.render(scene,cam); bg(); g.drawImage(R.domElement,0,0); o.globalAlpha=1/(i+1); o.drawImage(c,0,0) }
+  o.globalAlpha=1; draw2d(o); o.restore()
+  await post(`/f/${NAME}-${String(f).padStart(3,'0')}.png`, await new Promise(r=>out.toBlob(r))) } await post('/done','ok') } catch(e){ await post('/done','ERR '+e.stack) }
+</script>
