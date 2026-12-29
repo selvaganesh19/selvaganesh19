@@ -8,7 +8,7 @@ import {RoomEnvironment} from 'x/environments/RoomEnvironment.js'
 const q = new URLSearchParams(location.search), NAME = q.get('s'), ONLY = q.get('n')
 const TAU = Math.PI*2, SAMPLES = +(q.get('q')||10)
 for (const [n,f] of [['disp','disp'],['semi','semi'],['med','med']]) document.fonts.add(await new FontFace(n,`url(/fonts/${f}.ttf)`).load())
-const cfg = {hero:{w:1320,h:510,f:48},phone:{w:880,h:1120,f:48},skills:{w:1320,h:560,f:48},prs:{w:1320,h:480,f:40}}[NAME]
+const cfg = {hero:{w:1320,h:510,f:48},phone:{w:880,h:1120,f:48},skills:{w:1320,h:560,f:48},prs:{w:1320,h:840,f:40}}[NAME]
 const {w:W,h:H} = cfg
 const R = new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setSize(W,H); R.setPixelRatio(1)
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .74
@@ -88,7 +88,7 @@ if(NAME==='skills'){                                   // a row holding two name
 
 if(NAME==='prs'){
   const glass=M('#8fc0ff',.08,0,{transparent:true,opacity:.3,clearcoat:1,side:T.DoubleSide,depthWrite:false})
-  const unit=(cx,repo,num)=>{ const g=new T.Group(); g.position.x=cx; scene.add(g)
+  const unit=(cx,cy,cz,repo,num)=>{ const g=new T.Group(); g.position.set(cx,cy,cz); scene.add(g)
     box(6.1,.3,4.5,mat.pcb,0,.15,.1,g,.14); const y=.95, z=.0
     const main=curve([V(-2.8,y,z),V(0,y,z),V(2.8,y,z)]), br=curve([V(-1.9,y,z+.1),V(-1.5,y,z+.35),V(-1,y,z+1.2),V(-.2,y,z+1.5),V(.6,y,z+1.2),V(1.1,y,z+.35),V(1.5,y,z+.1)])
     const a=tube(main,.27,glass,g), b=tube(br,.2,M('#ff9a55',.08,0,{transparent:true,opacity:.42,clearcoat:1,side:T.DoubleSide,depthWrite:false}),g); a.castShadow=b.castShadow=false
@@ -99,8 +99,8 @@ if(NAME==='prs'){
     const l=label(repo,1.05,'#0d2f6e','disp'); l.position.set(0,3.02,-1.33); g.add(l)
     const n=label(num,.62,'#ffffff'); box(n.w+.45,.74,.12,mat.green,0,2.04,-1.3,g,.06); n.position.set(0,2.04,-1.23); g.add(n)
     top('main',.5,'#cfe2ff',-2.35,.31,.78,g); top('my fix',.5,'#ffc79c',-.2,.31,2.02,g) }
-  unit(-6.45,'LightRAG','#4861 merged'); unit(0,'TruLens','#2792 merged'); unit(6.45,'LiteLLM','#56152 merged')
-  cam.position.set(0,8.6,19.5); cam.fov=20.5; target.set(0,1.45,.1) }
+  unit(-3.23,3.5,-4.7,'DeerFlow','#9981 merged'); unit(3.23,3.5,-4.7,'LiteLLM','#56152 merged'); unit(-3.23,0,0,'LightRAG','#4861 merged'); unit(3.23,0,0,'TruLens','#2792 merged')
+  cam.position.set(0,10.8,22.5); cam.fov=22.5; target.set(0,3.35,-1.6) }
 
 cam.updateProjectionMatrix(); cam.lookAt(target)
 const c=document.createElement('canvas'), out=document.createElement('canvas'); c.width=out.width=W; c.height=out.height=H; document.body.append(out)
