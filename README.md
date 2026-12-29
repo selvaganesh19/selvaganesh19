@@ -26,9 +26,10 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/prs-still.webp">
-  <img src="assets/prs.webp" width="100%" alt="3D model of my four merged fixes, each a branch pipe joining main: DeerFlow #9981, LiteLLM #56152, LightRAG #4861 and TruLens #2792">
+  <img src="assets/prs.webp" width="100%" alt="3D model of my five merged fixes, each a branch pipe joining main: RAGFlow #24349, DeerFlow #9981, LiteLLM #56152, LightRAG #4861 and TruLens #2792">
 </picture>
 
+- **RAGFlow** [#24349](https://github.com/infiniflow/ragflow/pull/24349): agent search splits keywords on Chinese punctuation, so matching passages are no longer dropped
 - **DeerFlow** [#9981](https://github.com/bytedance/deer-flow/pull/9981): the skill scanner catches API keys written next to Chinese, Japanese or Korean text
 - **LightRAG** [#4861](https://github.com/HKUDS/LightRAG/pull/4861): WebUI assets are served as immutable on Windows
 - **TruLens** [#2792](https://github.com/truera/trulens/pull/2792): outbound HTTP requests carry W3C trace context
