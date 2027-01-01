@@ -96,11 +96,11 @@ if(NAME==='prs'){
     for(const [x,m] of [[-2.8,mat.steel],[-1.8,mat.gold],[1.4,mat.gold],[2.8,mat.steel]]){ const t=mesh(new T.TorusGeometry(.33,.085,20,48),m,x,y,z,g); t.rotation.y=Math.PI/2; mesh(new T.CylinderGeometry(.07,.09,y-.3,16),mat.steel,x,(y-.3)/2+.2,z,g) }
     flow(main,'#7db8ff',.13,3,0,g); flow(br,'#ff9a4a',.13,2,.1,g)
     box(5.2,2.15,.22,mat.white,0,2.55,-1.45,g,.1); for(const x of [-2,2]) mesh(new T.CylinderGeometry(.08,.08,1.4,16),mat.steel,x,.9,-1.45,g)
-    const l=label(repo,1.05,'#0d2f6e','disp'); l.position.set(0,3.02,-1.33); g.add(l)
+    const l=label(repo,repo.length>10?.92:1.05,'#0d2f6e','disp'); l.position.set(0,3.02,-1.33); g.add(l)
     const n=label(num,.62,'#ffffff'); box(n.w+.45,.74,.12,mat.green,0,2.04,-1.3,g,.06); n.position.set(0,2.04,-1.23); g.add(n)
     top('main',.5,'#cfe2ff',-2.35,.31,.78,g); top('my fix',.5,'#ffc79c',-.2,.31,2.02,g) }
-  unit(-6.46,3.5,-4.7,'llama.cpp','#36141 merged'); unit(0,3.5,-4.7,'RAGFlow','#24349 merged'); unit(6.46,3.5,-4.7,'DeerFlow','#9981 merged'); unit(-6.46,0,0,'LiteLLM','#56152 merged'); unit(0,0,0,'LightRAG','#4861 merged'); unit(6.46,0,0,'TruLens','#2792 merged')
-  cam.position.set(0,10.8,22.5); cam.fov=33; target.set(0,2.9,-1.6) }
+  unit(-9.69,3.5,-4.7,'llama.cpp','#36141 merged'); unit(-3.23,3.5,-4.7,'AnythingLLM','#8009 merged'); unit(3.23,3.5,-4.7,'RAGFlow','#24349 merged'); unit(9.69,3.5,-4.7,'DeerFlow','#9981 merged'); unit(-6.46,0,0,'LiteLLM','#56152 merged'); unit(0,0,0,'LightRAG','#4861 merged'); unit(6.46,0,0,'TruLens','#2792 merged')
+  cam.position.set(0,10.8,22.5); cam.fov=37.5; target.set(0,2.9,-1.6) }
 
 cam.updateProjectionMatrix(); cam.lookAt(target)
 const c=document.createElement('canvas'), out=document.createElement('canvas'); c.width=out.width=W; c.height=out.height=H; document.body.append(out)

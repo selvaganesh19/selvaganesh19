@@ -26,10 +26,11 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/prs-still.webp">
-  <img src="assets/prs.webp" width="100%" alt="3D model of my six merged fixes, each a branch pipe joining main: llama.cpp #36141, RAGFlow #24349, DeerFlow #9981, LiteLLM #56152, LightRAG #4861 and TruLens #2792">
+  <img src="assets/prs.webp" width="100%" alt="3D model of my seven merged fixes, each a branch pipe joining main: llama.cpp #36141, AnythingLLM #8009, RAGFlow #24349, DeerFlow #9981, LiteLLM #56152, LightRAG #4861 and TruLens #2792">
 </picture>
 
 - **llama.cpp** [#36141](https://github.com/ggml-org/llama.cpp/pull/36141): the Jinja `join` filter accepts items of any type, so tool schemas with `null` in an enum no longer fail
+- **AnythingLLM** [#8009](https://github.com/Mintplex-Labs/anything-llm/pull/8009): replies from reasoning models no longer end with the word "null" when the model returns no answer text
 - **RAGFlow** [#24349](https://github.com/infiniflow/ragflow/pull/24349): agent search splits keywords on Chinese punctuation, so matching passages are no longer dropped
 - **DeerFlow** [#9981](https://github.com/bytedance/deer-flow/pull/9981): the skill scanner catches API keys written next to Chinese, Japanese or Korean text
 - **LightRAG** [#4861](https://github.com/HKUDS/LightRAG/pull/4861): WebUI assets are served as immutable on Windows
